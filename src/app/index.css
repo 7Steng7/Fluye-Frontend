@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Sora Variable", system-ui, sans-serif;
+  --font-mono: "Noto Sans Mono Variable", ui-monospace, monospace;
+  --color-ink: #0a1013;
+  --color-card: #111a1e;
+  --color-raised: #172328;
+  --color-line: #22323a;
+  --color-text: #e8f1ef;
+  --color-soft: #b9c8c6;
+  --color-dim: #8ea3a1;
+  --color-mint: #6ee7c5;
+  --color-on-mint: #062019;
+  --color-mint-deep: #12302a;
+  --color-mint-line: #2f6f63;
+  --color-coral: #ff8f70;
+  --color-coral-deep: #201513;
+  --color-coral-line: #4d2a22;
+  --color-amber: #f4c25b;
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+
+  @keyframes breathe {
+    50% { transform: scale(1.06); }
+  }
+}
+
+@layer base {
+  html { background: var(--color-ink); color: var(--color-text); color-scheme: dark; }
+  body { font-family: var(--font-sans); min-height: 100dvh; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-mint); outline-offset: 3px; }
+  input[type="range"] { accent-color: var(--color-mint); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
