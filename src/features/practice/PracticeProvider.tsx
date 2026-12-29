@@ -1,11 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { connect, type VoiceClient } from "@/features/practice/voiceClient";
 import { api } from "@/shared/api";
 import { microphoneError, savedMicrophone } from "@/shared/microphone";
 import { PracticeContext } from "./context";
 import { initial, reduce } from "./conversation";
-import { connect, type VoiceClient } from "./voiceClient";
 
 /** Keeps the conversation alive while the user looks at other pages. */
 export function PracticeProvider({ children }: { children: ReactNode }) {

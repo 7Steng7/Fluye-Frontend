@@ -9,12 +9,13 @@ import { SettingsPage } from "@/features/settings/SettingsPage";
 import { StartPage } from "@/features/start/StartPage";
 import { SummaryPage } from "@/features/summary/SummaryPage";
 import { api } from "@/shared/api";
+import { DEMO } from "@/shared/demo";
 import { Layout, Logo } from "./Layout";
 
 const STARTED = "fluye.started";
 
 export function App() {
-  const [started, setStarted] = useState(() => localStorage.getItem(STARTED) !== null);
+  const [started, setStarted] = useState(() => DEMO || localStorage.getItem(STARTED) !== null);
   const health = useQuery({
     queryKey: ["health"],
     queryFn: api.health,
