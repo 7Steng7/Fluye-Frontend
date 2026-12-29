@@ -15,10 +15,10 @@ const flagged = {
 };
 const session = { id: 5, started_at: "2026-12-27T15:00:00Z", ended_at: "2026-12-27T15:10:00Z", topic: "travel", level: "B1" };
 const detail = {
-  ...session,
+  ...session, corrections_ready: true,
   summary: { duration_ms: 600_000, user_turns: 1, user_words: 3, user_speech_ms: 1200, response_ms: 1400, flagged_words: 1,
     sounds: [{ sound: "θ", heard: "t", count: 1, words: ["think"] }] },
-  turns: [{ id: 9, speaker: "user", text: "I think so.", interrupted: false, words: [flagged] }],
+  turns: [{ id: 9, speaker: "user", text: "I think so.", interrupted: false, words: [flagged], correction: null }],
 };
 let answers: Record<string, unknown>;
 let calls: { method: string; path: string; body: unknown }[];
@@ -94,6 +94,16 @@ it("explains a microphone without permission and closes the session", async () =
   await user.click(await screen.findByRole("button", { name: "Empezar a hablar" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Permite el micrófono");
   await waitFor(() => expect(calls.some((call) => call.path.endsWith("/sessions/5/end"))).toBe(true));
+});
+
+it("shows the corrections, and says when they are still being written", async () => {
+  const ended = { ...detail, ended_at: new Date().toISOString(), corrections_ready: false };
+  answers["GET /sessions/5"] = ended;
+  open("/sesion/5");
+  expect(await screen.findByText("Revisando tus frases…")).toBeVisible();
+  answers["GET /sessions/5"] = { ...ended, corrections_ready: true, turns: [{ ...detail.turns[0], correction: "I thought so." }] };
+  expect(await screen.findByText("thought", {}, { timeout: 3000 })).toBeVisible();
+  expect(screen.queryByText("Revisando tus frases…")).toBeNull();
 });
 
 it("opens the detail of a word in the history", async () => {

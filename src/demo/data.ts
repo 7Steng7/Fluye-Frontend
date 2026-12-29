@@ -11,7 +11,7 @@ const worked = word("worked", "wɜːkt", "wɜːkɛd", "", "ɛ", 38);
 const school = word("school", "skuːl", "ɛskuːl", "", "ɛ", 43);
 const job = word("job", "dʒɑːb", "jɑːb", "dʒ", "j", 46);
 
-type Line = [speaker: "user" | "tutor", text: string, words?: Word[]];
+type Line = [speaker: "user" | "tutor", text: string, words?: Word[], correction?: string];
 
 interface Example { days: number; hour: number; minutes: number; topic: string | null; lines: Line[] }
 
@@ -19,7 +19,7 @@ interface Example { days: number; hour: number; minutes: number; topic: string |
 const EXAMPLES: Example[] = [
   { days: 0, hour: 9, minutes: 8, topic: "travel", lines: [
     ["tutor", "Hi! I'm glad you're here. Let's talk about travel. Where should we start?"],
-    ["user", "Last weekend I go to the mountains with my family.", []],
+    ["user", "Last weekend I go to the mountains with my family.", [], "Last weekend I went to the mountains with my family."],
     ["tutor", "Oh, you went to the mountains with your family! That sounds great. What was the best part?"],
     ["user", "I think the best part was the view from the top.", [think, view]],
     ["tutor", "The view must have been amazing. Did you take any photos up there?"],
@@ -28,9 +28,9 @@ const EXAMPLES: Example[] = [
   ] },
   { days: 1, hour: 20, minutes: 12, topic: "remote work", lines: [
     ["tutor", "Hi! I'm glad you're here. Let's talk about remote work. Where should we start?"],
-    ["user", "Yesterday I worked from home all the day.", [worked]],
+    ["user", "Yesterday I worked from home all the day.", [worked], "Yesterday I worked from home all day."],
     ["tutor", "So you worked from home all day! Do you prefer that to going to an office?"],
-    ["user", "Yes, because I am agree that the traffic is very bad.", [very]],
+    ["user", "Yes, because I am agree that the traffic is very bad.", [very], "Yes, because I agree that the traffic is very bad."],
     ["tutor", "I agree, traffic can be really tiring. What does your perfect work day look like?"],
   ] },
   { days: 5, hour: 7, minutes: 10, topic: "job interviews", lines: [
@@ -42,7 +42,7 @@ const EXAMPLES: Example[] = [
   ] },
   { days: 12, hour: 21, minutes: 9, topic: "movies", lines: [
     ["tutor", "Hi! I'm glad you're here. Let's talk about movies. Where should we start?"],
-    ["user", "I like more the science fiction movies.", []],
+    ["user", "I like more the science fiction movies.", [], "I like science fiction movies more."],
     ["tutor", "You like science fiction movies more! Which one would you watch again tonight?"],
     ["user", "I think Interstellar. The music is very beautiful.", [think]],
     ["tutor", "Good choice! How does that music make you feel?"],
@@ -54,14 +54,14 @@ const EXAMPLES: Example[] = [
   ] },
   { days: 30, hour: 8, minutes: 14, topic: "food", lines: [
     ["tutor", "Hi! I'm glad you're here. Let's talk about food. Where should we start?"],
-    ["user", "I cooked a soup very good for my parents.", [very]],
+    ["user", "I cooked a soup very good for my parents.", [very], "I cooked a very good soup for my parents."],
     ["tutor", "You cooked a very good soup for your parents, how kind! What did you put in it?"],
-    ["user", "Potatoes, chicken and three kinds of corn. I think is typical of Bogotá.", [three, think]],
+    ["user", "Potatoes, chicken and three kinds of corn. I think is typical of Bogotá.", [three, think], "Potatoes, chicken and three kinds of corn. I think it is typical of Bogotá."],
     ["tutor", "That sounds delicious! When do people usually eat it?"],
   ] },
   { days: 37, hour: 19, minutes: 11, topic: "technology", lines: [
     ["tutor", "Hi! I'm glad you're here. Let's talk about technology. Where should we start?"],
-    ["user", "I think the artificial intelligence will change my job.", [think, job]],
+    ["user", "I think the artificial intelligence will change my job.", [think, job], "I think artificial intelligence will change my job."],
     ["tutor", "It might change your job, yes. What change are you most curious about?"],
   ] },
 ];
@@ -74,12 +74,12 @@ export const sessions: SessionDetail[] = EXAMPLES.map(({ days, hour, minutes, to
   const start = new Date();
   start.setHours(hour, 20, 0, 0);
   const started = start.getTime() - days * DAY;
-  const turns = lines.map(([speaker, text, words = []], position): Turn => ({
-    id: id * 100 + position, speaker, text, words, interrupted: false,
+  const turns = lines.map(([speaker, text, words = [], correction], position): Turn => ({
+    id: id * 100 + position, speaker, text, words, correction: correction ?? null, interrupted: false,
   }));
   const sounds = Map.groupBy(flaggedIn(turns), (w) => w.sound_expected ?? "");
   return {
-    id, topic, level: "B1", turns,
+    id, topic, level: "B1", turns, corrections_ready: true,
     started_at: new Date(started).toISOString(),
     ended_at: new Date(started + minutes * 60_000).toISOString(),
     summary: {

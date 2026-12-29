@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
-import { api, type Sound } from "@/shared/api";
+import { api, type SessionDetail, type Sound } from "@/shared/api";
+import { changes } from "@/shared/changes";
 import { clock, plural, seconds, when } from "@/shared/format";
 import { WordDetail } from "@/shared/Phrase";
 import { soundName, tip } from "@/shared/sounds";
@@ -25,13 +26,47 @@ function SoundRow({ sound }: { sound: Sound }) {
   );
 }
 
+const LOOK = { same: "", removed: "text-dim line-through", added: "font-semibold text-mint no-underline" };
+
+function Corrections({ session, waiting }: { session: SessionDetail; waiting: boolean }) {
+  const wrong = session.turns.flatMap((turn) => (turn.correction ? [{ ...turn, correction: turn.correction }] : []));
+  if (session.summary.user_words === 0) return null;
+  return (
+    <div className="mt-5">
+      <Card title="Correcciones del tutor">
+        <ul className="flex flex-col gap-3">
+          {wrong.map((turn) => (
+            <li key={turn.id} lang="en" className="rounded-3xl border border-line bg-raised px-5 py-4 leading-relaxed wrap-anywhere">
+              {changes(turn.text, turn.correction).map(({ kind, text }, index) => {
+                const Tag = kind === "removed" ? "del" : kind === "added" ? "ins" : "span";
+                return <Tag key={index} className={LOOK[kind]}>{text} </Tag>;
+              })}
+            </li>
+          ))}
+        </ul>
+        <p role="status" className="mt-3 text-sm text-dim">
+          {waiting ? "Revisando tus frases…"
+            : !session.corrections_ready ? "No se pudieron revisar todas tus frases."
+            : wrong.length === 0 ? "No se encontraron errores en tus frases."
+            : "Las escribe el modelo del tutor y puede equivocarse."}
+        </p>
+      </Card>
+    </div>
+  );
+}
+
+/** The corrections are written when the session ends. After two minutes, something failed. */
+const beingCorrected = (session: SessionDetail, now: number) =>
+  !session.corrections_ready && now - Date.parse(session.ended_at ?? "") < 120_000;
+
 export function SummaryPage() {
   const id = Number(useParams().id);
-  const { data, error } = useQuery({
+  const { data, error, dataUpdatedAt } = useQuery({
     queryKey: ["sessions", id],
     queryFn: () => api.session(id),
-    // The last phrase may still be under analysis when the session ends.
-    refetchInterval: (query) => (query.state.dataUpdateCount < 4 ? 1500 : false),
+    // When the session ends, the last phrase may still be under analysis and the corrections come later.
+    refetchInterval: ({ state }) =>
+      state.dataUpdateCount < 4 || (state.data && beingCorrected(state.data, state.dataUpdatedAt)) ? 1500 : false,
   });
   if (error) return <Notice tone="coral">{errorText(error)}</Notice>;
   if (!data) return <Notice>Cargando el resumen…</Notice>;
@@ -71,6 +106,7 @@ export function SummaryPage() {
           </Card>
         </div>
       )}
+      <Corrections session={data} waiting={beingCorrected(data, dataUpdatedAt)} />
     </>
   );
 }

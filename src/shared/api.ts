@@ -23,8 +23,11 @@ export interface Turn {
   text: string;
   interrupted: boolean;
   words: Word[];
+  /** The phrase without its mistakes, or null when there were none. */
+  correction: string | null;
 }
 export interface SessionDetail extends Session {
+  corrections_ready: boolean;
   summary: {
     duration_ms: number;
     user_turns: number;
