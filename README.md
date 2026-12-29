@@ -19,7 +19,7 @@ Abre http://127.0.0.1:5174.
 
 ## Versión real
 
-Necesita el [backend de Fluye](https://github.com/7Steng7/Fluye). Con él corriendo, `npm run dev` y abrir http://127.0.0.1:5173. Para compilarla, `npm run build`.
+Necesita el [backend de Fluye](https://github.com/7Steng7/Fluye-Backend). Con él corriendo, `npm run dev` y abrir http://127.0.0.1:5173. Para compilarla, `npm run build`.
 
 ## Pruebas
 
