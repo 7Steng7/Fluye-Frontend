@@ -17,3 +17,10 @@ it("searches and adds up the example sessions", async () => {
   expect(progress.sessions).toBe((await api.sessions(20, "", [])).total);
   expect(progress.weeks.every((week) => week.number >= 1 && week.number <= 53)).toBe(true);
 });
+
+it("shows corrections and a pause that follows the level", async () => {
+  const detail = await api.session((await api.startSession(null)).id);
+  expect(detail.turns.map((turn) => turn.correction).filter(Boolean)).toHaveLength(1);
+  expect((await api.saveSettings({ level: "A2" })).auto_pause_secs).toBe(5);
+  expect((await api.saveSettings({ level: "B1" })).auto_pause_secs).toBe(4);
+});

@@ -102,6 +102,7 @@ export const item = ({ id, started_at, ended_at, topic, level, summary }: Sessio
 
 export const settings: Settings = {
   level: "B1", tutor_voice: "af_heart", topics: ["travel", "remote work", "technology"], save_audio: false, flag_threshold: 60,
+  pause_secs: null, auto_pause_secs: 4,
 };
 
 function weekNumber(monday: Date): number {

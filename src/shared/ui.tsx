@@ -78,7 +78,7 @@ export function Options<T extends string | number>({ label, options, value, onCh
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-full border border-line p-1">
+    <div role="group" aria-label={label} className="inline-flex flex-wrap rounded-3xl border border-line p-1">
       {options.map((option) => (
         <button
           key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)}

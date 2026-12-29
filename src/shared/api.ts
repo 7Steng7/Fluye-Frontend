@@ -45,6 +45,9 @@ export interface Settings {
   topics: string[];
   save_audio: boolean;
   flag_threshold: number;
+  /** Longest pause inside a phrase. Null: it depends on the level. */
+  pause_secs: number | null;
+  auto_pause_secs: number;
 }
 export interface SoundTrend {
   sound: string;

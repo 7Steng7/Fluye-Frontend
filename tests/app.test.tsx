@@ -29,7 +29,7 @@ beforeEach(() => {
   calls = [];
   answers = {
     "GET /health": { status: "ok", steps, models: {}, gpu_name: "RTX 3070", gpu_memory_mb: { used: 6144, total: 8192 } },
-    "GET /settings": { level: "B1", tutor_voice: "af_heart", topics: ["travel"], save_audio: false, flag_threshold: 60 },
+    "GET /settings": { level: "B1", tutor_voice: "af_heart", topics: ["travel"], save_audio: false, flag_threshold: 60, pause_secs: null, auto_pause_secs: 4 },
     "GET /sessions": { total: 1, items: [{ ...session, duration_ms: 600_000, flagged_words: 1 }] },
     "GET /sessions/5": detail,
     "POST /sessions": { ...session, ended_at: null },
@@ -124,7 +124,9 @@ it("saves each setting when it changes and asks before deleting", async () => {
   await user.click(await screen.findByRole("button", { name: "B2" }));
   await user.click(screen.getByRole("switch", { name: "Guardar el audio de mis frases" }));
   const saved = () => calls.filter((call) => call.method === "PUT").map((call) => call.body);
-  await waitFor(() => expect(saved()).toEqual([{ level: "B2" }, { save_audio: true }]));
+  await user.click(screen.getByRole("button", { name: "6 s" }));
+  await user.click(screen.getByRole("button", { name: "Automático" }));
+  await waitFor(() => expect(saved()).toEqual([{ level: "B2" }, { save_audio: true }, { pause_secs: 6 }, { pause_secs: null }]));
   await user.click(screen.getByRole("button", { name: "Borrar el audio guardado" }));
   expect(calls.some((call) => call.method === "DELETE")).toBe(false);
 });

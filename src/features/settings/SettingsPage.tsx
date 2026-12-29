@@ -7,6 +7,10 @@ import { TOPICS, topicLabel } from "@/shared/topics";
 import { Button, Card, errorText, Heading, Icon, Notice, Options } from "@/shared/ui";
 
 const LEVELS = (["A2", "B1", "B2", "C1"] as Level[]).map((level) => ({ value: level, label: level }));
+const PAUSES = [
+  { value: 0, label: "Automático" },
+  ...[1.5, 2.5, 4, 6, 8].map((value) => ({ value, label: `${value.toLocaleString("es")} s` })),
+];
 const VOICES = [
   { id: "af_heart", name: "Heart", detail: "EE. UU. · femenina" },
   { id: "af_bella", name: "Bella", detail: "EE. UU. · femenina" },
@@ -164,6 +168,15 @@ export function SettingsPage({ health }: { health: Health | null }) {
           <h3 className="font-semibold">Nivel</h3>
           <p className="mb-3 text-sm text-dim">El tutor ajusta su vocabulario y sus frases desde la próxima sesión.</p>
           <Options label="Nivel" options={LEVELS} value={data.level} onChange={(level) => save.mutate({ level })} />
+          <h3 className="mt-6 font-semibold">Tiempo para pensar</h3>
+          <p className="mb-3 text-sm text-dim">
+            Cuánto espera el tutor en silencio si tu frase suena sin terminar. Si suena completa, responde enseguida.
+            {data.pause_secs === null && ` Con tu nivel son ${data.auto_pause_secs.toLocaleString("es")} s.`} Vale desde la próxima sesión.
+          </p>
+          <Options
+            label="Tiempo para pensar" options={PAUSES} value={data.pause_secs ?? 0}
+            onChange={(seconds) => save.mutate({ pause_secs: seconds || null })}
+          />
           <h3 className="mt-6 mb-3 font-semibold">Voz</h3>
           <Voices value={data.tutor_voice} onChange={(tutor_voice) => save.mutate({ tutor_voice })} />
           <h3 className="mt-6 font-semibold">Temas preferidos</h3>

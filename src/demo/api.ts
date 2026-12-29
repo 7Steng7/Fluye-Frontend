@@ -10,6 +10,7 @@ const health: Health = {
   gpu_name: "NVIDIA GeForce RTX 3070",
   gpu_memory_mb: { used: 6040, total: 8192 },
 };
+const AUTO_PAUSE = { A2: 5, B1: 4, B2: 2.5, C1: 1.5 };
 let current = settings;
 
 function find(id: number): SessionDetail {
@@ -22,7 +23,10 @@ function find(id: number): SessionDetail {
 export const api: Omit<typeof Real, "offer"> = {
   health: async () => health,
   settings: async () => current,
-  saveSettings: async (changes: Partial<Settings>) => (current = { ...current, ...changes }),
+  saveSettings: async (changes: Partial<Settings>) => {
+    const next = { ...current, ...changes };
+    return (current = { ...next, auto_pause_secs: AUTO_PAUSE[next.level] });
+  },
   startSession: async () => find(sessions.length),
   endSession: async (id) => find(id),
   session: async (id) => find(id),
