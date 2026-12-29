@@ -4,7 +4,9 @@ Interfaz web de Fluye, un tutor de inglés por voz que funciona completo en el c
 
 ## Ver la demo
 
-No necesita el backend, la tarjeta gráfica ni el micrófono: muestra datos de ejemplo y reproduce una conversación ya escrita, sin sonido.
+**[Abrir la demo](https://7steng7.github.io/Fluye-Frontend/)**
+
+No necesita el backend, la tarjeta gráfica ni el micrófono: muestra datos de ejemplo y reproduce una conversación ya escrita, sin sonido. Para correrla en tu equipo:
 
 ```powershell
 npm install
@@ -17,7 +19,7 @@ Abre http://127.0.0.1:5174.
 
 ## Versión real
 
-Con el backend corriendo, `npm run dev` y abrir http://127.0.0.1:5173. Para compilarla, `npm run build`.
+Necesita el [backend de Fluye](https://github.com/7Steng7/Fluye). Con él corriendo, `npm run dev` y abrir http://127.0.0.1:5173. Para compilarla, `npm run build`.
 
 ## Pruebas
 
