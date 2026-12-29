@@ -2,13 +2,14 @@ import type { ReactNode } from "react";
 import { NavLink, Outlet } from "react-router";
 import { usePractice } from "@/features/practice/context";
 import type { Health } from "@/shared/api";
+import { DEMO } from "@/shared/demo";
 import { gigabytes, seconds } from "@/shared/format";
 import { Icon } from "@/shared/ui";
 
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5 text-lg font-bold">
-      <img src="/favicon.svg" alt="" width={44} height={44} className="-my-2" />Fluye
+      <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={44} height={44} className="-my-2" />Fluye
     </span>
   );
 }
@@ -34,8 +35,8 @@ export function Layout({ health, offline }: { health: Health | null; offline: bo
         <Logo />
         <div className="flex flex-wrap gap-2">
           <Pill>
-            <span className={`size-2 rounded-full ${offline ? "bg-coral" : "bg-mint"}`} />
-            {offline ? "Sin conexión con el motor" : "Todo local"}
+            <span className={`size-2 rounded-full ${offline ? "bg-coral" : DEMO ? "bg-amber" : "bg-mint"}`} />
+            {offline ? "Sin conexión con el motor" : DEMO ? "Demo · datos de ejemplo" : "Todo local"}
           </Pill>
           {live && memory && (
             <Pill>GPU <span className="font-mono text-text">{gigabytes(memory.used)} / {gigabytes(memory.total)} GB</span></Pill>

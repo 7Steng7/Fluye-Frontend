@@ -1,12 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { api, type Word } from "@/shared/api";
+import { DEMO } from "@/shared/demo";
 import { clock, plural } from "@/shared/format";
 import { Bubble, Phrase, WordDetail } from "@/shared/Phrase";
 import { TOPICS, topicLabel } from "@/shared/topics";
 import { Button, Card, card, Icon, Notice } from "@/shared/ui";
 import { usePractice } from "./context";
 import type { Status } from "./conversation";
+
+const DEMO_HINTS: Record<Status, string> = {
+  idle: "En esta demo se reproduce una conversación de ejemplo, sin micrófono ni sonido.",
+  connecting: "", listening: "Turno del estudiante.", thinking: "El tutor prepara su respuesta.", speaking: "Turno del tutor.",
+};
 
 const STATUS: Record<Status, [title: string, hint: string]> = {
   idle: ["Listo para conversar", "Usa audífonos para que el tutor no se escuche a sí mismo."],
@@ -43,6 +49,26 @@ function Elapsed({ since }: { since: number }) {
   return <span className="font-mono">{clock(now - since)}</span>;
 }
 
+function DemoIntro() {
+  return (
+    <Card title="Un tutor de inglés que funciona en tu propio computador">
+      <p className="text-soft">Hablas en voz alta, te responde como en una llamada y te muestra qué sonidos conviene practicar.</p>
+      <ul className="mt-5 flex flex-col gap-4">
+        {[
+          ["Corrige sin cortar la charla", "Usa la forma correcta en su respuesta, en vez de detenerse a explicar una regla."],
+          ["Escucha cómo pronuncias", "Compara los sonidos que dijiste con los esperados y marca los errores claros."],
+          ["Cuida tu voz", "En la versión real, la conversación se procesa en tu equipo, sin servicios en la nube."],
+        ].map(([title, text]) => (
+          <li key={title} className="flex gap-3">
+            <span className="mt-0.5 text-mint"><Icon name="check" /></span>
+            <div><p className="font-semibold">{title}</p><p className="text-sm text-dim">{text}</p></div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 function LastPhrase({ words, selected }: { words: Word[] | null; selected: Word | null }) {
   const flagged = words?.filter((word) => word.flagged) ?? [];
   const shown = selected && !flagged.includes(selected) ? [selected] : flagged;
@@ -69,7 +95,8 @@ export function PracticePage() {
   const [selected, setSelected] = useState<Word | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const live = state.status !== "idle";
-  const [title, hint] = STATUS[state.status];
+  const [title, realHint] = STATUS[state.status];
+  const hint = DEMO ? DEMO_HINTS[state.status] : realHint;
   const analyzed = state.turns.findLast((turn) => turn.words !== null);
   const pending = state.turns.some((turn) => turn.turnId !== null && turn.words === null);
 
@@ -112,13 +139,14 @@ export function PracticePage() {
             </Button>
           </div>
         ) : (
-          <Button onClick={() => void start(chosen)}><Icon name="mic" />Empezar a hablar</Button>
+          <Button onClick={() => void start(DEMO ? "travel" : chosen)}><Icon name={DEMO ? "play" : "mic"} />{DEMO ? "Ver conversación" : "Empezar a hablar"}</Button>
         )}
       </section>
 
       <section aria-label="Conversación" className="flex min-w-0 flex-col gap-4">
         {state.error && <Notice tone="coral">{state.error}</Notice>}
-        {!live && state.turns.length === 0 && (
+        {DEMO && !live && state.turns.length === 0 && <DemoIntro />}
+        {!live && !DEMO && state.turns.length === 0 && (
           <Card title="¿De qué quieres hablar?">
             <div role="group" aria-label="Tema" className="flex flex-wrap gap-2">
               {[null, ...Object.keys(TOPICS)].map((option) => (

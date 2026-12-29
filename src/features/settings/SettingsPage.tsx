@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { api, type Health, type Level, type Settings } from "@/shared/api";
+import { DEMO } from "@/shared/demo";
 import { gigabytes, plural } from "@/shared/format";
 import { TOPICS, topicLabel } from "@/shared/topics";
 import { Button, Card, errorText, Heading, Icon, Notice, Options } from "@/shared/ui";
@@ -37,12 +38,12 @@ function Voices({ value, onChange }: { value: string; onChange: (voice: string) 
       <div role="group" aria-label="Voz" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {VOICES.map(({ id, name, detail }) => (
           <div key={id} className={`flex items-center gap-3 rounded-3xl border p-3 ${id === value ? "border-mint-line bg-mint-deep" : "border-line bg-ink/40"}`}>
-            <button
+            {!DEMO && <button
               type="button" aria-label={`Escuchar a ${name}`} onClick={() => listen(id)}
               className={`grid size-10 shrink-0 place-items-center rounded-full ${id === value ? "bg-mint text-on-mint" : "bg-raised"}`}
             >
               <Icon name="play" />
-            </button>
+            </button>}
             <button type="button" aria-pressed={id === value} onClick={() => onChange(id)} className="flex-1 text-left">
               <span className="block font-semibold">{name}</span>
               <span className="block text-sm text-soft">{detail}</span>
@@ -156,7 +157,7 @@ export function SettingsPage({ health }: { health: Health | null }) {
     save.mutate({ topics: data.topics.includes(topic) ? data.topics.filter((t) => t !== topic) : [...data.topics, topic] });
   return (
     <>
-      <Heading over="Se guardan solos, en este equipo" title="Ajustes" />
+      <Heading over={DEMO ? "En la demo, los cambios no se guardan" : "Se guardan solos, en este equipo"} title="Ajustes" />
       {save.error && <div className="mb-5"><Notice tone="coral">No se guardó el cambio. {errorText(save.error)}</Notice></div>}
       <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
         <Card title="Tutor">
